@@ -231,6 +231,7 @@ instance/
 *.local
 
 # Uploaded photos (user content, not code)
-uploads/
+uploads/*
+!uploads/.gitkeep
 static/uploads/
 media/
