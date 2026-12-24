@@ -8,7 +8,7 @@ PLACES = ["Library", "Classroom", "Cafeteria", "Sports area", "Game Hall", "Othe
 
 @app.route("/")
 def home():
-    return "Home page"
+    return render_template("home.html")
 
 @app.route("/post", methods=["GET", "POST"])
 def post_item():
