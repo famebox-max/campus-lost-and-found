@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Post an item</title>
+  </head>
+  <body>
+    <h1>Post an item</h1>
+      {% for error in errors %}
+      <p>{{ error }}</p>
+      {% endfor %}
+
+      {% if message %}
+      <p>{{ message }}</p>
+      {% endif %}
+      <form method="post">
+      <label for="title">Title</label><br>
+      <input type="text" id="title" name="title" value="{{ request.form.get('title', '') }}"><br><br>
+
+      <label for="description">Description</label><br>
+      <textarea id="description" name="description">{{ request.form.get('description', '') }}</textarea><br><br>
+
+        <select id="category" name="category">
+        <option value="">Choose a category</option>
+        {% for category in categories %}
+          <option value="{{ category }}" {% if category == request.form.get('category') %}selected{% endif %}>{{ category }}</option>
+        {% endfor %}
+        </select><br><br>
+
+        <select id="place" name="place">
+        <option value="">Choose a place</option>
+        {% for place in places %}
+          <option value="{{ place }}" {% if place == request.form.get('place') %}selected{% endif %}>{{ place }}</option>
+        {% endfor %}
+        </select><br><br>
+
+      <label for="date_found">Date</label><br>
+        <input type="date" id="date_found" name="date_found" max="{{ today }}" value="{{ request.form.get('date_found', '') }}"><br><br>
+
+      <label for="nickname">Nickname (optional)</label><br>
+        <input type="text" id="nickname" name="nickname" value="{{ request.form.get('nickname', '') }}"><br><br>
+
+      <button type="submit">Post item</button>
+    </form>
+  </body>
+</html>
