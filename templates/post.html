@@ -5,39 +5,44 @@
   </head>
   <body>
     <h1>Post an item</h1>
-      {% for error in errors %}
+    {% for error in errors %}
       <p>{{ error }}</p>
-      {% endfor %}
+    {% endfor %}
 
-      {% if message %}
+    {% if message %}
       <p>{{ message }}</p>
-      {% endif %}
-      <form method="post">
+    {% endif %}
+
+    {% set form = {} if message else request.form %}
+
+    <form method="post">
       <label for="title">Title</label><br>
-      <input type="text" id="title" name="title" value="{{ request.form.get('title', '') }}"><br><br>
+      <input type="text" id="title" name="title" value="{{ form.get('title', '') }}"><br><br>
 
       <label for="description">Description</label><br>
-      <textarea id="description" name="description">{{ request.form.get('description', '') }}</textarea><br><br>
+      <textarea id="description" name="description">{{ form.get('description', '') }}</textarea><br><br>
 
-        <select id="category" name="category">
+      <label for="category">Category</label><br>
+      <select id="category" name="category">
         <option value="">Choose a category</option>
         {% for category in categories %}
-          <option value="{{ category }}" {% if category == request.form.get('category') %}selected{% endif %}>{{ category }}</option>
+          <option value="{{ category }}" {% if category == form.get('category') %}selected{% endif %}>{{ category }}</option>
         {% endfor %}
-        </select><br><br>
+      </select><br><br>
 
-        <select id="place" name="place">
+      <label for="place">Place</label><br>
+      <select id="place" name="place">
         <option value="">Choose a place</option>
         {% for place in places %}
-          <option value="{{ place }}" {% if place == request.form.get('place') %}selected{% endif %}>{{ place }}</option>
+          <option value="{{ place }}" {% if place == form.get('place') %}selected{% endif %}>{{ place }}</option>
         {% endfor %}
-        </select><br><br>
+      </select><br><br>
 
       <label for="date_found">Date</label><br>
-        <input type="date" id="date_found" name="date_found" max="{{ today }}" value="{{ request.form.get('date_found', '') }}"><br><br>
+      <input type="date" id="date_found" name="date_found" max="{{ today }}" value="{{ form.get('date_found', '') }}"><br><br>
 
       <label for="nickname">Nickname (optional)</label><br>
-        <input type="text" id="nickname" name="nickname" value="{{ request.form.get('nickname', '') }}"><br><br>
+      <input type="text" id="nickname" name="nickname" value="{{ form.get('nickname', '') }}"><br><br>
 
       <button type="submit">Post item</button>
     </form>
