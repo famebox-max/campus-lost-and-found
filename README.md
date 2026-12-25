@@ -36,3 +36,25 @@ A student web app for lost and found items, built with Flask and MySQL.
         flask --app app run --debug
 
 7. Open http://127.0.0.1:5000
+
+## Database setup (do this before running the app)
+
+You need MySQL installed and running.
+
+1. Create the table and sample items (run each file once):
+
+        sudo mysql < schema.sql
+        sudo mysql < sample_data.sql
+
+   On Windows, open each file in MySQL Workbench and click the lightning button.
+
+2. Create a database user for the app, with your own password:
+
+        CREATE USER 'lostfound'@'localhost' IDENTIFIED BY 'your-password';
+        GRANT ALL PRIVILEGES ON lost_and_found.* TO 'lostfound'@'localhost';
+
+3. In `.env`, set `DB_USER=lostfound` and `DB_PASSWORD` to that password.
+
+4. Test the connection:
+
+        python -c "from db import get_connection; get_connection().close(); print('OK')"
