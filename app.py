@@ -1,11 +1,11 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 from datetime import date
+from db import get_connection
 
 app = Flask(__name__)
 
-CATEGORIES = ["Electronics", "Books", "Clothing", "ID or cards", "Keys", "Other"]
-PLACES = ["Library", "Classroom", "Cafeteria", "Sports area", "Game Hall", "Other"]
-
+CATEGORIES = ["Bags", "Electronics", "Keys", "Cards and IDs", "Books", "Clothing", "Other"]
+PLACES = ["Library", "Main gate", "Cafeteria", "Lecture hall", "Sports field", "Other"]
 @app.route("/")
 def home():
     return render_template("home.html")
@@ -43,8 +43,28 @@ def post_item():
         except ValueError:
             errors.append("Please enter a valid date.")
 
+        if len(title) > 100:
+            errors.append("Title must be 100 characters or fewer.")
+
+        if len(description) > 500:
+            errors.append("Description must be 500 characters or fewer.")
+
+        if len(nickname) > 50:
+            errors.append("Nickname must be 50 characters or fewer.")    
+
         if not errors:
-            message = "Your details are valid. Nothing has been saved yet."
+            connection = get_connection()
+            cursor = connection.cursor()
+            sql = """
+                INSERT INTO item (title, description, category, place, date_found, nickname)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """
+            values = (title, description, category, place, date_found, nickname or None)
+            cursor.execute(sql, values)
+            connection.commit()
+            cursor.close()
+            connection.close()
+            return redirect("/")
 
     return render_template("post.html", categories=CATEGORIES, places=PLACES, today=today, errors=errors, message=message)
 
