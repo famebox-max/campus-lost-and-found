@@ -35,3 +35,4 @@ input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #99A
 .ok{background:#E3F3EB;border-left:5px solid var(--found);padding:10px 14px;margin-bottom:12px}
 .empty{text-align:center;padding:32px;border:2px dashed var(--line);border-radius:12px}
 small{color:var(--mute)}
+img { max-width: 100%; }

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="box">
+    <h1>{{ item.title }}</h1>
+
+    {% if item.photo_filename %}
+      <img src="/uploads/{{ item.photo_filename }}" alt="Photo of {{ item.title }}">
+    {% else %}
+      <img src="{{ url_for('static', filename='images/default.png') }}" alt="No photo">
+    {% endif %}
+
+    <p>{{ item.description }}</p>
+    <p>Place: {{ item.place }}</p>
+    <p>Date: {{ item.date_found }}</p>
+
+    {% if item.nickname %}
+      <p>Posted by: {{ item.nickname }}</p>
+    {% endif %}
+  </div>
+{% endblock %}
