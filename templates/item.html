@@ -3,6 +3,7 @@
 {% block content %}
   <div class="box">
     <h1>{{ item.title }}</h1>
+    {% include "_status_badge.html" %}
 
     {% if item.photo_filename %}
       <img src="/uploads/{{ item.photo_filename }}" alt="Photo of {{ item.title }}">
