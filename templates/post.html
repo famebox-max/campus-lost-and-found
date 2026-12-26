@@ -7,7 +7,7 @@
     <p class="err">{{ error }}</p>
   {% endfor %}
 
-  <form method="post" novalidate class="box">
+  <form method="post" enctype="multipart/form-data" novalidate class="box">
     <label for="title">Title</label>
     <input type="text" id="title" name="title" value="{{ request.form.get('title', '') }}">
 
@@ -33,8 +33,11 @@
     <label for="date_found">Date</label>
     <input type="date" id="date_found" name="date_found" max="{{ today }}" value="{{ request.form.get('date_found', '') }}">
 
-    <label for="nickname">Nickname (optional)</label>
+        <label for="nickname">Nickname (optional)</label>
     <input type="text" id="nickname" name="nickname" value="{{ request.form.get('nickname', '') }}">
+
+        <label for="photo">Photo (optional)</label>
+    <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png">
 
     <div class="row">
       <button type="submit" class="btn">Post item</button>

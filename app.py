@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect
 from datetime import date
 from db import get_connection
+from photos import save_photo
 
 app = Flask(__name__)
 
@@ -50,14 +51,17 @@ def post_item():
         except ValueError:
             errors.append("Please enter the date.")
 
+            photo_filename, photo_error = save_photo(request.files.get("photo"))
+            if photo_error:
+                errors.append(photo_error)
         if not errors:
             connection = get_connection()
             cursor = connection.cursor()
             sql = """
-                INSERT INTO item (title, description, category, place, date_found, nickname)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO item (title, description, category, place, date_found, nickname, photo_filename)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
             """
-            values = (title, description, category, place, date_found, nickname or None)
+            values = (title, description, category, place, date_found, nickname or None, photo_filename)
             cursor.execute(sql, values)
             connection.commit()
             cursor.close()
