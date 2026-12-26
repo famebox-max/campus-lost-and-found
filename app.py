@@ -3,8 +3,9 @@ from datetime import date
 
 app = Flask(__name__)
 
-CATEGORIES = ["Electronics", "Books", "Clothing", "ID or cards", "Keys", "Other"]
-PLACES = ["Library", "Classroom", "Cafeteria", "Sports area", "Game Hall", "Other"]
+CATEGORIES = ["Bags", "Electronics", "Keys", "Cards and IDs", "Books", "Clothing", "Other"]
+PLACES = ["Library", "Main gate", "Cafeteria", "Lecture hall", "Sports field", "Other"]
+app.jinja_env.globals.update(CATEGORIES=CATEGORIES, PLACES=PLACES)
 
 @app.route("/")
 def home():
@@ -14,7 +15,6 @@ def home():
 def post_item():
     today = date.today().isoformat()
     errors = []
-    message = ""
 
     if request.method == "POST":
         title = request.form.get("title", "").strip()
@@ -23,30 +23,36 @@ def post_item():
         place = request.form.get("place", "")
         date_found = request.form.get("date_found", "")
         nickname = request.form.get("nickname", "").strip()
-        
 
         if not title:
-            errors.append("Title is required.")
+            errors.append("Please enter a title.")
+        if len(title) > 100:
+            errors.append("Title must be 100 characters or fewer.")
 
         if not description:
-            errors.append("Description is required.")
+            errors.append("Please enter a description.")
+        if len(description) > 500:
+            errors.append("Description must be 500 characters or fewer.")
+
+        if len(nickname) > 50:
+            errors.append("Nickname must be 50 characters or fewer.")
 
         if category not in CATEGORIES:
-            errors.append("Please choose a category from the list.")
+            errors.append("Please choose a category.")
 
         if place not in PLACES:
-            errors.append("Please choose a place from the list.")
+            errors.append("Please choose a place.")
 
         try:
             if date.fromisoformat(date_found) > date.today():
                 errors.append("The date cannot be in the future.")
         except ValueError:
-            errors.append("Please enter a valid date.")
+            errors.append("Please enter the date.")
 
         if not errors:
-            message = "Your details are valid. Nothing has been saved yet."
+            return "Form OK"
 
-    return render_template("post.html", categories=CATEGORIES, places=PLACES, today=today, errors=errors, message=message)
+    return render_template("post.html", today=today, errors=errors)
 
 @app.route("/items/<int:item_id>")
 def item_page(item_id):
