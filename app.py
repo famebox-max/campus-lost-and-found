@@ -1,5 +1,6 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 from datetime import date
+from db import get_connection
 
 app = Flask(__name__)
 
@@ -50,7 +51,18 @@ def post_item():
             errors.append("Please enter the date.")
 
         if not errors:
-            return "Form OK"
+            connection = get_connection()
+            cursor = connection.cursor()
+            sql = """
+                INSERT INTO item (title, description, category, place, date_found, nickname)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """
+            values = (title, description, category, place, date_found, nickname or None)
+            cursor.execute(sql, values)
+            connection.commit()
+            cursor.close()
+            connection.close()
+            return redirect("/")
 
     return render_template("post.html", today=today, errors=errors)
 
