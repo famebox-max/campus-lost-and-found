@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Post an item</h1>
+
+  {% for error in errors %}
+    <p class="err">{{ error }}</p>
+  {% endfor %}
+
+  <form method="post" class="box">
+    <label for="title">Title</label>
+    <input type="text" id="title" name="title" value="{{ request.form.get('title', '') }}">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description">{{ request.form.get('description', '') }}</textarea>
+
+    <label for="category">Category</label>
+    <select id="category" name="category">
+      <option value="">Choose one</option>
+      {% for category in CATEGORIES %}
+        <option value="{{ category }}" {% if category == request.form.get('category') %}selected{% endif %}>{{ category }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="place">Place</label>
+    <select id="place" name="place">
+      <option value="">Choose one</option>
+      {% for place in PLACES %}
+        <option value="{{ place }}" {% if place == request.form.get('place') %}selected{% endif %}>{{ place }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="date_found">Date</label>
+    <input type="date" id="date_found" name="date_found" max="{{ today }}" value="{{ request.form.get('date_found', '') }}">
+
+    <label for="nickname">Nickname (optional)</label>
+    <input type="text" id="nickname" name="nickname" value="{{ request.form.get('nickname', '') }}">
+
+    <div class="row">
+      <button type="submit" class="btn">Post item</button>
+    </div>
+  </form>
+{% endblock %}
