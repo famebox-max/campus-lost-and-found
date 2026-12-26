@@ -10,7 +10,16 @@ app.jinja_env.globals.update(CATEGORIES=CATEGORIES, PLACES=PLACES)
 
 @app.route("/")
 def home():
-    return render_template("home.html")
+   conn = get_connection()
+   cursor = conn.cursor(dictionary=True)
+   cursor.execute(
+       "SELECT id, title, category, date_found, status FROM item "
+       "WHERE status = 'Found' ORDER BY created_at DESC, id DESC"
+   )
+   items = cursor.fetchall()
+   cursor.close()
+   conn.close()
+   return render_template("home.html", items=items)
 
 @app.route("/post", methods=["GET", "POST"])
 def post_item():
