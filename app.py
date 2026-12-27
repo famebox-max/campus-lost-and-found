@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, abort
 from datetime import date
 from db import get_connection
 
@@ -10,7 +10,16 @@ app.jinja_env.globals.update(CATEGORIES=CATEGORIES, PLACES=PLACES)
 
 @app.route("/")
 def home():
-    return render_template("home.html")
+   conn = get_connection()
+   cursor = conn.cursor(dictionary=True)
+   cursor.execute(
+       "SELECT id, title, category, date_found, status FROM item "
+       "WHERE status = 'Found' ORDER BY created_at DESC, id DESC"
+   )
+   items = cursor.fetchall()
+   cursor.close()
+   conn.close()
+   return render_template("home.html", items=items)
 
 @app.route("/post", methods=["GET", "POST"])
 def post_item():
@@ -68,4 +77,16 @@ def post_item():
 
 @app.route("/items/<int:item_id>")
 def item_page(item_id):
-    return "Item page"
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT id, title, description, place, date_found, nickname, photo_filename, status "
+        "FROM item WHERE id = %s",
+        (item_id,)
+    )
+    item = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    if item is None:
+        abort(404)
+    return render_template("item.html", item=item)
