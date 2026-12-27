@@ -1,9 +1,8 @@
 import os
-from flask import Flask, render_template, request, redirect, send_from_directory
+from flask import Flask, render_template, request, redirect, send_from_directory, abort
 from datetime import date
 from db import get_connection
 from photos import save_photo
-
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
@@ -12,9 +11,20 @@ CATEGORIES = ["Bags", "Electronics", "Keys", "Cards and IDs", "Books", "Clothing
 PLACES = ["Library", "Main gate", "Cafeteria", "Lecture hall", "Sports field", "Other"]
 app.jinja_env.globals.update(CATEGORIES=CATEGORIES, PLACES=PLACES)
 
+
 @app.route("/")
 def home():
-    return render_template("home.html")
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT id, title, category, date_found, status FROM item "
+        "WHERE status = 'Found' ORDER BY created_at DESC, id DESC"
+    )
+    items = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return render_template("home.html", items=items)
+
 
 @app.route("/post", methods=["GET", "POST"])
 def post_item():
@@ -49,7 +59,7 @@ def post_item():
             errors.append("Please choose a place.")
 
         try:
-         if date.fromisoformat(date_found) > date.today():
+            if date.fromisoformat(date_found) > date.today():
                 errors.append("The date cannot be in the future.")
         except ValueError:
             errors.append("Please enter the date.")
@@ -73,15 +83,32 @@ def post_item():
             cursor.close()
             connection.close()
             return redirect("/")
+
     return render_template("post.html", today=today, errors=errors)
+
+
 @app.route("/items/<int:item_id>")
 def item_page(item_id):
-    return "Item page"
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT id, title, description, place, date_found, nickname, photo_filename, status "
+        "FROM item WHERE id = %s",
+        (item_id,)
+    )
+    item = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    if item is None:
+        abort(404)
+    return render_template("item.html", item=item)
+
 
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
     folder = os.path.join(app.root_path, "uploads")
     return send_from_directory(folder, filename)
+
 
 @app.errorhandler(413)
 def file_too_big(error):
