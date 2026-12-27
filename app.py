@@ -1,25 +1,30 @@
-from flask import Flask, render_template, request, redirect, abort
+import os
+from flask import Flask, render_template, request, redirect, send_from_directory, abort
 from datetime import date
 from db import get_connection
+from photos import save_photo
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 
 CATEGORIES = ["Bags", "Electronics", "Keys", "Cards and IDs", "Books", "Clothing", "Other"]
 PLACES = ["Library", "Main gate", "Cafeteria", "Lecture hall", "Sports field", "Other"]
 app.jinja_env.globals.update(CATEGORIES=CATEGORIES, PLACES=PLACES)
 
+
 @app.route("/")
 def home():
-   conn = get_connection()
-   cursor = conn.cursor(dictionary=True)
-   cursor.execute(
-       "SELECT id, title, category, date_found, status FROM item "
-       "WHERE status = 'Found' ORDER BY created_at DESC, id DESC"
-   )
-   items = cursor.fetchall()
-   cursor.close()
-   conn.close()
-   return render_template("home.html", items=items)
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT id, title, category, date_found, status FROM item "
+        "WHERE status = 'Found' ORDER BY created_at DESC, id DESC"
+    )
+    items = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return render_template("home.html", items=items)
+
 
 @app.route("/post", methods=["GET", "POST"])
 def post_item():
@@ -59,14 +64,20 @@ def post_item():
         except ValueError:
             errors.append("Please enter the date.")
 
+        photo_filename = None
+        if not errors:
+            photo_filename, photo_error = save_photo(request.files.get("photo"))
+            if photo_error:
+                errors.append(photo_error)
+
         if not errors:
             connection = get_connection()
             cursor = connection.cursor()
             sql = """
-                INSERT INTO item (title, description, category, place, date_found, nickname)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO item (title, description, category, place, date_found, nickname, photo_filename)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
             """
-            values = (title, description, category, place, date_found, nickname or None)
+            values = (title, description, category, place, date_found, nickname or None, photo_filename)
             cursor.execute(sql, values)
             connection.commit()
             cursor.close()
@@ -74,6 +85,7 @@ def post_item():
             return redirect("/")
 
     return render_template("post.html", today=today, errors=errors)
+
 
 @app.route("/items/<int:item_id>")
 def item_page(item_id):
@@ -90,3 +102,19 @@ def item_page(item_id):
     if item is None:
         abort(404)
     return render_template("item.html", item=item)
+
+
+@app.route("/uploads/<filename>")
+def uploaded_file(filename):
+    folder = os.path.join(app.root_path, "uploads")
+    return send_from_directory(folder, filename)
+
+
+@app.errorhandler(413)
+def file_too_big(error):
+    return render_template(
+        "post.html",
+        today=date.today().isoformat(),
+        errors=["The file is too big. The maximum is 5 MB."],
+        request={"form": {}},
+    ), 413
