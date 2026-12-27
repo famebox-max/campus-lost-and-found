@@ -1,9 +1,12 @@
-from flask import Flask, render_template, request, redirect
+import os
+from flask import Flask, render_template, request, redirect, send_from_directory
 from datetime import date
 from db import get_connection
 from photos import save_photo
 
+
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 
 CATEGORIES = ["Bags", "Electronics", "Keys", "Cards and IDs", "Books", "Clothing", "Other"]
 PLACES = ["Library", "Main gate", "Cafeteria", "Lecture hall", "Sports field", "Other"]
@@ -46,14 +49,17 @@ def post_item():
             errors.append("Please choose a place.")
 
         try:
-            if date.fromisoformat(date_found) > date.today():
+         if date.fromisoformat(date_found) > date.today():
                 errors.append("The date cannot be in the future.")
         except ValueError:
             errors.append("Please enter the date.")
 
+        photo_filename = None
+        if not errors:
             photo_filename, photo_error = save_photo(request.files.get("photo"))
             if photo_error:
                 errors.append(photo_error)
+
         if not errors:
             connection = get_connection()
             cursor = connection.cursor()
@@ -67,9 +73,21 @@ def post_item():
             cursor.close()
             connection.close()
             return redirect("/")
-
     return render_template("post.html", today=today, errors=errors)
-
 @app.route("/items/<int:item_id>")
 def item_page(item_id):
     return "Item page"
+
+@app.route("/uploads/<filename>")
+def uploaded_file(filename):
+    folder = os.path.join(app.root_path, "uploads")
+    return send_from_directory(folder, filename)
+
+@app.errorhandler(413)
+def file_too_big(error):
+    return render_template(
+        "post.html",
+        today=date.today().isoformat(),
+        errors=["The file is too big. The maximum is 5 MB."],
+        request={"form": {}},
+    ), 413
