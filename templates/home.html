@@ -8,10 +8,15 @@
   </div>
   <!-- FOUND LIST -->
  {% for item in items %}
-  <div>
+  <div class="box found-item">
     <a href="/items/{{ item.id }}">{{ item.title }}</a>
     {% include "_status_badge.html" %}
     <p>{{ item.category }} - {{ item.date_found }}</p>
+  </div>
+ {% else %}
+  <div class="empty">
+    <p>No found items yet. Check again later or post one.</p>
+    <a class="btn" href="/post">Post a found item</a>
   </div>
  {% endfor %}  
 {% endblock %}
