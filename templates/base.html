@@ -15,6 +15,9 @@
     </nav>
   </header>
   <main>
+    {% for message in get_flashed_messages() %}
+      <div class="ok">{{ message }}</div>
+    {% endfor %}
     {% block content %}{% endblock %}
   </main>
 </body>

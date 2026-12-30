@@ -1,10 +1,14 @@
 import os
-from flask import Flask, render_template, request, redirect, send_from_directory, abort
+from flask import Flask, render_template, request, redirect, send_from_directory, abort, session, flash
+from werkzeug.security import check_password_hash
+from helpers import admin_required, valid_contact, too_many, forget
 from datetime import date
 from db import get_connection
 from photos import save_photo
 
 app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 
 CATEGORIES = ["Bags", "Electronics", "Keys", "Cards and IDs", "Books", "Clothing", "Other"]
@@ -17,7 +21,7 @@ def home():
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute(
-        "SELECT id, title, category, date_found, status FROM item "
+        "SELECT id, title, category, date_found, status, photo_filename FROM item "
         "WHERE status = 'Found' ORDER BY created_at DESC, id DESC"
     )
     items = cursor.fetchall()
@@ -64,6 +68,9 @@ def post_item():
         except ValueError:
             errors.append("Please enter the date.")
 
+        if not errors and too_many("post"):
+            errors.append("Too many posts. Please wait a few minutes.")
+
         photo_filename = None
         if not errors:
             photo_filename, photo_error = save_photo(request.files.get("photo"))
@@ -82,6 +89,7 @@ def post_item():
             connection.commit()
             cursor.close()
             connection.close()
+            flash("Your post was saved.")
             return redirect("/")
 
     return render_template("post.html", today=today, errors=errors)
@@ -118,3 +126,61 @@ def file_too_big(error):
         errors=["The file is too big. The maximum is 5 MB."],
         request={"form": {}},
     ), 413
+
+# ----- TASK 16 -----
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    return "Coming soon"
+
+
+# ----- TASK 16 (sign out) -----
+@app.route("/admin/logout", methods=["POST"])
+def admin_logout():
+    return "Coming soon"
+
+
+# ----- TASK 17 -----
+@app.route("/report", methods=["GET", "POST"])
+def report_lost():
+    return "Coming soon"
+
+
+# ----- TASK 19 -----
+@app.route("/items/<int:item_id>/claim", methods=["GET", "POST"])
+def claim_item(item_id):
+    return "Coming soon"
+
+
+# ----- TASK 20 -----
+@app.route("/admin/claims")
+@admin_required
+def claims_review():
+    return "Coming soon"
+
+
+# ----- TASK 20 (decide) -----
+@app.route("/admin/claims/<int:claim_id>/<decision>", methods=["POST"])
+@admin_required
+def decide_claim(claim_id, decision):
+    return "Coming soon"
+
+
+# ----- TASK 21 -----
+@app.route("/admin/items")
+@admin_required
+def manage_items():
+    return "Coming soon"
+
+
+# ----- TASK 22 -----
+@app.route("/admin/items/<int:item_id>/returned", methods=["POST"])
+@admin_required
+def mark_returned(item_id):
+    return "Coming soon"
+
+
+# ----- TASK 28 -----
+@app.route("/admin/items/<int:item_id>/remove", methods=["GET", "POST"])
+@admin_required
+def remove_post(item_id):
+    return "Coming soon"
