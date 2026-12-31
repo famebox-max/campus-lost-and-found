@@ -8,6 +8,7 @@
   {% endfor %}
 
   <form method="post" enctype="multipart/form-data" novalidate class="box">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="title">Title</label>
     <input type="text" id="title" name="title" value="{{ request.form.get('title', '') }}">
 
