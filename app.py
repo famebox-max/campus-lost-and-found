@@ -205,7 +205,22 @@ def manage_items():
 @app.route("/admin/items/<int:item_id>/returned", methods=["POST"])
 @admin_required
 def mark_returned(item_id):
-    return "Coming soon"
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE item SET status = 'Returned', returned_at = NOW() "
+        "WHERE id = %s AND status <> 'Returned'",
+        (item_id,)
+    )
+    cursor.execute(
+        "UPDATE claim SET decision = 'Rejected', decided_at = NOW() "
+        "WHERE item_id = %s AND decision = 'Pending'",
+        (item_id,)
+    )
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return redirect("/admin/items")
 
 
 # ----- TASK 28 -----

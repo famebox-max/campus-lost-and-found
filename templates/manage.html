@@ -11,6 +11,12 @@
       {% if item.approved %}<p>A claim is approved.</p>{% endif %}
       {% if item.returned_at %}<p>Returned on: {{ item.returned_at }}</p>{% endif %}
       <!-- BUTTONS -->
+      {% if item.status != "Returned" %}
+        <form method="post" action="/admin/items/{{ item.id }}/returned">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn">Mark Returned</button>
+        </form>
+      {% endif %}
     </div>
   {% else %}
     <div class="empty"><p>No posts yet.</p></div>
