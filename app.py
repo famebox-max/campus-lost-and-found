@@ -1,6 +1,7 @@
 import os
 from flask import Flask, render_template, request, redirect, send_from_directory, abort, session, flash
 from werkzeug.security import check_password_hash
+from flask_wtf.csrf import CSRFProtect
 from helpers import admin_required, valid_contact, too_many, forget
 from datetime import date
 from db import get_connection
@@ -8,6 +9,7 @@ from photos import save_photo
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
+csrf = CSRFProtect(app)
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 
@@ -130,13 +132,30 @@ def file_too_big(error):
 # ----- TASK 16 -----
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
-    return "Coming soon"
+    error = None
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if not username or not password:
+            error = "Please enter your username and password."
+        elif too_many("login", 5, 5):
+            error = "Too many tries. Wait 5 minutes and try again."
+        elif (username == os.getenv("ADMIN_USERNAME")
+              and check_password_hash(os.getenv("ADMIN_PASSWORD_HASH", ""), password)):
+            session.clear()
+            session["admin"] = True
+            forget("login")
+            return redirect("/admin/claims")
+        else:
+            error = "Wrong username or password."
+    return render_template("login.html", error=error)
 
 
 # ----- TASK 16 (sign out) -----
 @app.route("/admin/logout", methods=["POST"])
 def admin_logout():
-    return "Coming soon"
+    session.clear()
+    return redirect("/")
 
 
 # ----- TASK 17 -----

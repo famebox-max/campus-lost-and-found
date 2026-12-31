@@ -12,6 +12,16 @@
     <nav>
       <a href="/">Home</a>
       <a href="/post">Post a found item</a>
+            {% if session.get("admin") %}
+        <a href="/admin/claims">Claims</a>
+        <a href="/admin/items">Items</a>
+        <form method="post" action="/admin/logout" class="signout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn">Sign out</button>
+        </form>
+      {% else %}
+        <a href="/admin/login">Admin</a>
+      {% endif %}
     </nav>
   </header>
   <main>
