@@ -188,7 +188,17 @@ def decide_claim(claim_id, decision):
 @app.route("/admin/items")
 @admin_required
 def manage_items():
-    return "Coming soon"
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT i.id, i.title, i.status, i.date_found, i.contact, i.returned_at, "
+        "EXISTS (SELECT 1 FROM claim c WHERE c.item_id = i.id AND c.decision = 'Approved') AS approved "
+        "FROM item i ORDER BY i.created_at DESC, i.id DESC"
+    )
+    items = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return render_template("manage.html", items=items)
 
 
 # ----- TASK 22 -----
