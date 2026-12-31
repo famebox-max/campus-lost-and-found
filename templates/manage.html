@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Item management</h1>
+  {% for item in items %}
+    <div class="box found-item">
+      <a href="/items/{{ item.id }}">{{ item.title }}</a>
+      {% include "_status_badge.html" %}
+      <p>Date: {{ item.date_found }}</p>
+      {% if item.contact %}<p>Lost-post contact: {{ item.contact }}</p>{% endif %}
+      {% if item.approved %}<p>A claim is approved.</p>{% endif %}
+      {% if item.returned_at %}<p>Returned on: {{ item.returned_at }}</p>{% endif %}
+      <!-- BUTTONS -->
+    </div>
+  {% else %}
+    <div class="empty"><p>No posts yet.</p></div>
+  {% endfor %}
+{% endblock %}
