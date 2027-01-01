@@ -19,4 +19,10 @@
       <p>Posted by: {{ item.nickname }}</p>
     {% endif %}
   </div>
+      <div class="row">
+      {% if item.status == "Found" %}
+        <a class="btn" href="/items/{{ item.id }}/claim">Claim this item</a>
+      {% endif %}
+      <a class="btn alt" href="/">Back to the list</a>
+    </div>
 {% endblock %}

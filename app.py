@@ -167,7 +167,46 @@ def report_lost():
 # ----- TASK 19 -----
 @app.route("/items/<int:item_id>/claim", methods=["GET", "POST"])
 def claim_item(item_id):
-    return "Coming soon"
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT id, title, status FROM item WHERE id = %s", (item_id,))
+    item = cursor.fetchone()
+    errors = []
+    saved = False
+
+    if item and item["status"] == "Found" and request.method == "POST":
+        proof = request.form.get("proof", "").strip()
+        contact = request.form.get("contact", "").strip()
+
+        if len(proof) < 10 or len(proof) > 500:
+            errors.append("Proof must be 10 to 500 characters.")
+        if not valid_contact(contact):
+            errors.append("Enter an email address or a phone number (8 to 17 digits).")
+        if not errors and too_many("claim"):
+            errors.append("Too many claims. Please wait a few minutes.")
+
+        if not errors:
+            cursor.execute(
+                "INSERT INTO claim (item_id, proof, contact) VALUES (%s, %s, %s)",
+                (item_id, proof, contact)
+            )
+            conn.commit()
+            saved = True
+
+    cursor.close()
+    conn.close()
+
+    if item is None or item["status"] != "Found":
+        abort(404)
+    if saved:
+        flash("Claim sent")
+        return redirect(f"/items/{item_id}")
+    return render_template("claim.html", item=item, errors=errors)
+
+
+@app.errorhandler(404)
+def not_available(error):
+    return render_template("not_available.html"), 404
 
 
 # ----- TASK 20 -----

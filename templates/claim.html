@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Claim: {{ item.title }}</h1>
+
+  {% for error in errors %}
+    <p class="err">{{ error }}</p>
+  {% endfor %}
+
+  <form method="post" novalidate class="box">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="proof">Proof (a detail only the owner knows)</label>
+    <textarea id="proof" name="proof">{{ request.form.get('proof', '') }}</textarea>
+
+    <label for="contact">Phone or email (only the admin sees it)</label>
+    <input type="text" id="contact" name="contact" value="{{ request.form.get('contact', '') }}">
+
+    <div class="row">
+      <button type="submit" class="btn">Send claim</button>
+      <a class="btn alt" href="/items/{{ item.id }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
