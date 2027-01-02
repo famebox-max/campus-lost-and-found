@@ -169,19 +169,46 @@ def report_lost():
 def claim_item(item_id):
     return "Coming soon"
 
-
 # ----- TASK 20 -----
 @app.route("/admin/claims")
 @admin_required
 def claims_review():
-    return "Coming soon"
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT claim.id, claim.proof, claim.contact, item.id AS item_id, item.title, item.description "
+        "FROM claim JOIN item ON item.id = claim.item_id "
+        "WHERE claim.decision = 'Pending' ORDER BY claim.created_at, claim.id"
+    )
+    claims = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return render_template("claims.html", claims=claims)
 
 
 # ----- TASK 20 (decide) -----
 @app.route("/admin/claims/<int:claim_id>/<decision>", methods=["POST"])
 @admin_required
 def decide_claim(claim_id, decision):
-    return "Coming soon"
+    if decision not in ["approve", "reject"]:
+        abort(404)
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT item_id FROM claim WHERE id = %s AND decision = 'Pending'", (claim_id,))
+    claim = cursor.fetchone()
+    if claim and decision == "approve":
+        cursor.execute("UPDATE claim SET decision = 'Approved', decided_at = NOW() WHERE id = %s", (claim_id,))
+        cursor.execute(
+            "UPDATE claim SET decision = 'Rejected', decided_at = NOW() "
+            "WHERE item_id = %s AND decision = 'Pending'",
+            (claim["item_id"],)
+        )
+    elif claim:
+        cursor.execute("UPDATE claim SET decision = 'Rejected', decided_at = NOW() WHERE id = %s", (claim_id,))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return redirect("/admin/claims")
 
 
 # ----- TASK 21 -----

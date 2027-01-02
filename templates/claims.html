@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Claims review</h1>
+  {% for claim in claims %}
+    <div class="box">
+      <a href="/items/{{ claim.item_id }}">{{ claim.title }}</a>
+      <p>{{ claim.description }}</p>
+      <p>Proof: {{ claim.proof }}</p>
+      <p>Contact: {{ claim.contact }}</p>
+      <div class="row">
+        <form method="post" action="/admin/claims/{{ claim.id }}/approve">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn">Approve</button>
+        </form>
+        <form method="post" action="/admin/claims/{{ claim.id }}/reject">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn red">Reject</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty"><p>No pending claims.</p></div>
+  {% endfor %}
+{% endblock %}
